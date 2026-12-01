@@ -1,18 +1,35 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
-import CadastrarUsuario from './pages/CadastrarUsuario'
+
+import { useState } from 'react';
+import CadastrarUsuario from './pages/CadastrarUsuario';
+import LoginUsuario from './pages/LoginUsuario';
 
 function App() {
-  const [count, setCount] = useState(0)
+    const [pagina, setPagina] = useState('cadastro');
+    const [mensagem, setMensagem] = useState('');
 
-  return (
-    <>
-      <CadastrarUsuario></CadastrarUsuario>
-    </>
-  )
+    function cadastroConcluido(mensagem) {
+        setMensagem(mensagem);
+        setPagina('login');
+    }
+
+    return (
+        <>
+            {pagina === 'cadastro' ? (
+                <CadastrarUsuario
+                    onCadastroSucesso={cadastroConcluido}
+                    onIrLogin={() => setPagina('login')}
+                />
+            ) : (
+                <LoginUsuario
+                    mensagemInicial={mensagem}
+                    onIrCadastro={() => {
+                        setMensagem('');
+                        setPagina('cadastro');
+                    }}
+                />
+            )}
+        </>
+    );
 }
 
-export default App
+export default App;

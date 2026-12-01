@@ -1,134 +1,202 @@
-import {useState} from 'react';
 
+import { useState } from 'react';
 
-export default function CadastrarUsuario() {
+export default function CadastrarUsuario({ onCadastroSucesso, onIrLogin }) {
     const [nome, setNome] = useState('');
     const [email, setEmail] = useState('');
     const [senha, setSenha] = useState('');
     const [confirmarSenha, setConfirmarSenha] = useState('');
+    const [mensagem, setMensagem] = useState('');
+    const [erro, setErro] = useState('');
+    const [carregando, setCarregando] = useState(false);
 
-    const [mensagem, setMensagem] = useState('')
-    const [erro, setErro] = useState('')
+    async function cadastrar(evento) {
+        evento.preventDefault();
+        setMensagem('');
+        setErro('');
 
-    function cadastrar(evento){
-        evento.preventDefault()
-
-        setMensagem('')
-        setErro('')
-
-        if(senha !== confirmarSenha){
-            setErro('As senhas não conferem')
-            return
+        if (senha !== confirmarSenha) {
+            setErro('As senhas não conferem.');
+            return;
         }
 
-        setMensagem('Usuário cadastrado com sucesso!')
+        setCarregando(true);
 
+        try {
+            const resposta = await fetch('http://localhost:3000/usuarios/cadastro', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ nome, email, senha })
+            });
+
+            const dados = await resposta.json();
+
+            if (!resposta.ok) {
+                throw new Error(dados.message || 'Erro ao realizar cadastro.');
+            }
+
+            onCadastroSucesso(dados.message);
+
+            setNome('');
+            setEmail('');
+            setSenha('');
+            setConfirmarSenha('');
+
+        } catch (erro) {
+            setErro(erro.message || 'Não foi possível conectar ao servidor.');
+        } finally {
+            setCarregando(false);
+        }
     }
 
     return (
-        <main className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+        <main style={estiloPagina}>
+            <div style={estiloCard}>
+                <h1 style={estiloTitulo}>Criar uma conta</h1>
 
-        <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
+                <p style={estiloDescricao}>
+                    Preencha os dados para se cadastrar.
+                </p>
 
-        <h1 className="text-3xl font-bold text-blue-600 text-center mb-2">
-        Criar uma conta
-        </h1>
+                <form onSubmit={cadastrar}>
+                    <label>Nome completo</label>
+                    <input
+                        style={estiloInput}
+                        value={nome}
+                        onChange={(e) => setNome(e.target.value)}
+                        placeholder="Digite seu nome"
+                        required
+                    />
 
-        <p className="text-center text-gray-500 mb-6">
-        Preencha os dados para se cadastrar.
-        </p>
+                    <label>E-mail</label>
+                    <input
+                        style={estiloInput}
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="seu@email.com"
+                        required
+                    />
 
-        <form onSubmit={cadastrar} className="space-y-4">
+                    <label>Senha</label>
+                    <input
+                        style={estiloInput}
+                        type="password"
+                        minLength={8}
+                        value={senha}
+                        onChange={(e) => setSenha(e.target.value)}
+                        placeholder="Digite uma senha"
+                        required
+                    />
 
-        <div>
-        <label htmlFor="nome" className="block mb-1 font-medium">
-        Nome completo
-        </label>
+                    <label>Confirmar senha</label>
+                    <input
+                        style={estiloInput}
+                        type="password"
+                        value={confirmarSenha}
+                        onChange={(e) => setConfirmarSenha(e.target.value)}
+                        placeholder="Digite a senha novamente"
+                        required
+                    />
 
-        <input
-        id="nome"
-        type="text"
-        value={nome}
-        onChange={(evento) => setNome(evento.target.value)}
-        placeholder="Digite seu nome"
-        required
-        className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        </div>
+                    <button type="submit" disabled={carregando} style={estiloBotao}>
+                        {carregando ? 'Cadastrando...' : 'Criar conta'}
+                    </button>
+                </form>
 
-        <div>
-        <label htmlFor="email" className="block mb-1 font-medium">
-        E-mail
-        </label>
+                <p style={estiloAlternativa}>
+                    Já tem uma conta?{' '}
+                    <button
+                        type="button"
+                        onClick={onIrLogin}
+                        style={estiloLink}
+                    >
+                        Entrar
+                    </button>
+                </p>
 
-        <input
-        id="email"
-        type="email"
-        value={email}
-        onChange={(evento) => setEmail(evento.target.value)}
-        placeholder="seu@email.com"
-        required
-        className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        </div>
-
-        <div>
-        <label htmlFor="senha" className="block mb-1 font-medium">
-        Senha
-        </label>
-
-        <input
-        id="senha"
-        type="password"
-        value={senha}
-        onChange={(evento) => setSenha(evento.target.value)}
-        placeholder="Digite uma senha"
-        minLength={8}
-        required
-        className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        </div>
-
-        <div>
-        <label htmlFor="confirmarSenha" className="block mb-1 font-medium">
-        Confirmar senha
-        </label>
-
-        <input
-        id="confirmarSenha"
-        type="password"
-        value={confirmarSenha}
-        onChange={(evento) => setConfirmarSenha(evento.target.value)}
-        placeholder="Digite a senha novamente"
-        required
-        className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        </div>
-
-        <button
-        type="submit"
-        className="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 cursor-pointer"
-        >
-        Criar conta
-        </button>
-
-        </form>
-
-        {mensagem && (
-        <p role="status" className="mt-4 text-center text-green-600">
-        {mensagem}
-        </p>
-        )}
-
-        {erro && (
-        <p role="alert" className="mt-4 text-center text-red-600">
-        {erro}
-        </p>
-        )}
-
-        </div>
-
+                {mensagem && <p style={{ color: 'green', textAlign: 'center' }}>{mensagem}</p>}
+                {erro && <p style={{ color: 'red', textAlign: 'center' }}>{erro}</p>}
+            </div>
         </main>
-
     );
 }
+
+const estiloPagina = {
+    minHeight: '100vh',
+    backgroundColor: '#f1f5f9',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '20px',
+    fontFamily: 'Arial, sans-serif',
+    boxSizing: 'border-box'
+};
+
+const estiloCard = {
+    backgroundColor: '#ffffff',
+    padding: '32px',
+    borderRadius: '14px',
+    boxShadow: '0 8px 20px rgba(0,0,0,0.10)',
+    width: '100%',
+    maxWidth: '448px',
+    boxSizing: 'border-box'
+};
+
+const estiloTitulo = {
+    fontSize: '30px',
+    fontWeight: 'bold',
+    color: '#4f46e5',
+    textAlign: 'center',
+    margin: '0 0 8px'
+};
+
+const estiloDescricao = {
+    color: '#64748b',
+    textAlign: 'center',
+    marginBottom: '28px'
+};
+
+const estiloInput = {
+    display: 'block',
+    width: '100%',
+    padding: '14px 12px',
+    margin: '8px 0 18px',
+    boxSizing: 'border-box',
+    border: '1px solid #cbd5e1',
+    borderRadius: '8px',
+    fontSize: '16px',
+    outlineColor: '#4f46e5',
+    backgroundColor: '#ffffff'
+};
+
+const estiloBotao = {
+    width: '100%',
+    padding: '14px',
+    backgroundColor: '#4f46e5',
+    color: 'white',
+    border: 'none',
+    borderRadius: '8px',
+    fontSize: '16px',
+    fontWeight: 'bold',
+    cursor: 'pointer',
+    marginTop: '4px'
+};
+
+const estiloAlternativa = {
+    textAlign: 'center',
+    color: '#64748b',
+    marginTop: '22px',
+    marginBottom: '0'
+};
+
+const estiloLink = {
+    color: '#4f46e5',
+    fontWeight: 'bold',
+    border: 'none',
+    background: 'none',
+    cursor: 'pointer',
+    fontSize: '15px'
+};
